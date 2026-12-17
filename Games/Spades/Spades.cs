@@ -77,7 +77,7 @@ namespace WindowsXP.Games
             felt = LoadArt("Spades-Table.png"); back = LoadArt("Card-Back-Spades.png"); icon = LoadArt("Spades-32.png");
             try { var ico = Path.Combine(Dir, "Spades.ico"); if (File.Exists(ico)) Icon = new Icon(ico); } catch { }
 
-            var menu = new MenuStrip { RenderMode = ToolStripRenderMode.System };
+            var menu = new MenuStrip { Renderer = new LunaBar(), ForeColor = Color.White };
             var game = new ToolStripMenuItem("&Game");
             game.DropDownItems.Add(new ToolStripMenuItem("&New Game", null, (s, e) => NewGame(), Keys.F2));
             game.DropDownItems.Add(new ToolStripSeparator());
@@ -91,6 +91,7 @@ namespace WindowsXP.Games
 #endif
                 , "About Spades", MessageBoxButtons.OK, MessageBoxIcon.Information)));
             menu.Items.Add(game); menu.Items.Add(help);
+            foreach (ToolStripMenuItem top in menu.Items) { top.ForeColor = Color.White; foreach (ToolStripItem sub in top.DropDownItems) sub.ForeColor = Color.Black; }
             MainMenuStrip = menu; Controls.Add(menu);
 
             BuildBidPanel();
@@ -502,9 +503,8 @@ namespace WindowsXP.Games
 #endif
             // status bar
             var sb = new Rectangle(0, ClientSize.Height - 20, ClientSize.Width, 20);
-            using (var b = new SolidBrush(Color.FromArgb(236, 233, 216))) g.FillRectangle(b, sb);
-            g.DrawLine(SystemPens.ControlDark, 0, sb.Top, sb.Right, sb.Top);
-            TextRenderer.DrawText(g, status, Font, new Rectangle(6, sb.Top + 3, sb.Width - 12, 16), Color.Black, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+            LunaBar.Paint(g, sb);
+            TextRenderer.DrawText(g, status, new Font("Tahoma", 8.25f, FontStyle.Bold), new Rectangle(8, sb.Top + 2, sb.Width - 16, 17), Color.White, TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
         }
 
         void DrawFelt(Graphics g, Rectangle area)
@@ -634,4 +634,34 @@ namespace WindowsXP.Games
                 TextRenderer.DrawText(g, rows[i], Font, new Point(r.X + 8, r.Y + 28 + i * 20), i == 2 ? Color.FromArgb(80, 80, 80) : Color.Black);
         }
     }
-}
+    // XP Luna taskbar look for the menu bar and status bar.
+    class LunaBar : ToolStripProfessionalRenderer
+    {
+        public static void Paint(Graphics g, Rectangle r)
+        {
+            if (r.Width <= 0 || r.Height <= 0) return;
+            using (var b = new System.Drawing.Drawing2D.LinearGradientBrush(r, Color.Empty, Color.Empty, 90f))
+            {
+                var cb = new System.Drawing.Drawing2D.ColorBlend();
+                cb.Colors = new[] { Color.FromArgb(0x3C, 0x81, 0xF3), Color.FromArgb(0x24, 0x5E, 0xDC), Color.FromArgb(0x21, 0x59, 0xD6), Color.FromArgb(0x1C, 0x4E, 0xC4), Color.FromArgb(0x16, 0x45, 0xB8) };
+                cb.Positions = new[] { 0f, 0.12f, 0.5f, 0.88f, 1f };
+                b.InterpolationColors = cb; g.FillRectangle(b, r);
+            }
+            using (var p = new Pen(Color.FromArgb(0x7A, 0xA8, 0xF5))) g.DrawLine(p, r.Left, r.Top, r.Right, r.Top);
+        }
+        protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+        {
+            if (e.ToolStrip is ToolStripDropDown) { base.OnRenderToolStripBackground(e); return; }
+            Paint(e.Graphics, new Rectangle(Point.Empty, e.ToolStrip.Size));
+        }
+        protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e) { if (e.ToolStrip is ToolStripDropDown) base.OnRenderToolStripBorder(e); }
+        protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+        {
+            if (e.Item.Owner is MenuStrip && (e.Item.Selected || e.Item.Pressed))
+            {
+                using (var b = new SolidBrush(Color.FromArgb(70, 255, 255, 255))) e.Graphics.FillRectangle(b, 1, 2, e.Item.Width - 2, e.Item.Height - 4);
+                return;
+            }
+            base.OnRenderMenuItemBackground(e);
+        }
+    }}

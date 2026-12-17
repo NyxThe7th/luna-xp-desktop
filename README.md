@@ -4,6 +4,8 @@
 
 > **Made by NyxThe7th** with Claude, Codex and Gemini.
 
+**Watch how it was made:** [3 AIs Built a Windows XP Desktop for Windows 11](https://youtu.be/aWROut2kn3I)
+
 An original Windows XP Luna Blue-style desktop companion and shell overlay for Windows 11, built as a single-file C# 5 / .NET Framework 4 WPF application (`WindowsXP.exe`) with original games: **Comet Run** pinball and **Klondike Solitaire** built in, plus **Spades** as a separate `Games\Spades\Spades.exe`.
 
 Runs strictly as a normal user-mode app: **nothing in Windows is patched**—no system file edits, no background services, and no security or boot changes.
