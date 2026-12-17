@@ -1,0 +1,39 @@
+# Build outputs & logs
+*.exe
+*.pdb
+*.log
+selftest.txt
+spades-error.log
+
+# Working, backup & review folders
+Staging/
+Backup*/
+Art-Review/
+Art-Disabled/
+For-Gemini/
+Wallpaper/
+
+# Local user state & secrets
+*.passwd
+Pinball-High.txt
+Screensaver*.txt
+Keep-Windows-Taskbar.txt
+Helper-Off.txt
+
+# OS metadata
+Thumbs.db
+
+# Not ours to publish (Microsoft or personal)
+Art/Logo*
+Art/Start-Logo*
+Art/Boot-Logo*
+Art/Throbber*
+*.ico
+Spring-Ridge*.png
+GitHub/Release-gemini.md
+GitHub/README-gemini.md
+NEXT-STEPS.md
+PLAN.md
+RESEARCH.md
+ARTWORK.md
+
