@@ -198,6 +198,14 @@ class Ridge:Window {
   var i=new BitmapImage();i.BeginInit();if(filename=="Bliss.png")i.DecodePixelWidth=1920;i.CacheOption=BitmapCacheOption.OnLoad;i.UriSource=new Uri(Here(filename));i.EndInit();i.Freeze();return filename=="Bliss.png"?i:Premultiplied(i);
  }
  static readonly Dictionary<string,BitmapSource> artCache=new Dictionary<string,BitmapSource>(StringComparer.OrdinalIgnoreCase);
+ // Wallpaper: Bliss.png (owner's own copy, not shipped), else Wallpaper.png, else a drawn XP sky-and-hill gradient.
+ static Brush WallBrush(Rect? view){
+  foreach(var n in new[]{"Bliss.png","Wallpaper.png"})if(File.Exists(Here(n))){var ib=new ImageBrush(LoadPng(n)){Stretch=view.HasValue?Stretch.Fill:Stretch.UniformToFill};if(view.HasValue)ib.Viewbox=view.Value;return ib;}
+  var g=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(0,1)};
+  if(!view.HasValue){g.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#2F6FD6"),0));g.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#9CC6F5"),.58));}
+  g.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#6FAE3C"),view.HasValue?0:.6));g.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#3E7D1E"),1));
+  return g;
+ }
  static BitmapSource TryArtPng(string name){
   BitmapSource cached;
   if(artCache.TryGetValue(name,out cached))return cached;
@@ -482,6 +490,11 @@ class Ridge:Window {
  }
  static FrameworkElement Flag(){
   var logo=TryArtPng("Start-Logo-22.png")??TryArtPng("Start-Logo.png");
+#if GITHUB_BUILD
+  // Public build: no Microsoft-style flag. Without logo art, show a neutral glossy orb instead.
+  if(logo==null)return new Border{Width=18,Height=18,CornerRadius=new CornerRadius(9),Margin=new Thickness(0,0,5,0),VerticalAlignment=V.Center,
+   BorderBrush=Brushes.White,BorderThickness=new Thickness(1.5),Background=new RadialGradientBrush((Color)ColorConverter.ConvertFromString("#FFF6B0"),(Color)ColorConverter.ConvertFromString("#F08A1C")){GradientOrigin=new Point(.35,.3)}};
+#endif
   if(logo!=null){
    var im=new Im{Source=logo,Width=22,Height=22,Stretch=Stretch.Uniform,Margin=new Thickness(0,0,3,0)};
    RenderOptions.SetBitmapScalingMode(im,BitmapScalingMode.HighQuality);
@@ -830,7 +843,7 @@ class Ridge:Window {
  }
  void StartMenu(){
   DockPanel shell=new DockPanel();
-  var header=Line();var badge=Box(new Im{Width=42,Height=42,Stretch=Stretch.UniformToFill,Source=((ImageBrush)((DockPanel)Content).Background).ImageSource},G("FDFEFF","A8D6FF"),1);badge.CornerRadius=new CornerRadius(4);badge.BorderBrush=white;badge.BorderThickness=new Thickness(2);badge.Margin=new Thickness(5,4,8,4);var upic=TryArtPng("User-Picture.png");var uframe=TryArtPng("User-Frame.png");if(upic!=null&&uframe!=null){var ug=new Grid{Width=54,Height=54,Margin=new Thickness(5,4,8,4)};ug.Children.Add(new Im{Source=upic,Width=48,Height=48});ug.Children.Add(new Im{Source=uframe,Width=54,Height=54});header.Children.Add(ug);}else header.Children.Add(badge);
+  var header=Line();var badge=Box(new Im{Width=42,Height=42,Stretch=Stretch.UniformToFill,Source=(((DockPanel)Content).Background is ImageBrush)?((ImageBrush)((DockPanel)Content).Background).ImageSource:null},G("FDFEFF","A8D6FF"),1);badge.CornerRadius=new CornerRadius(4);badge.BorderBrush=white;badge.BorderThickness=new Thickness(2);badge.Margin=new Thickness(5,4,8,4);var upic=TryArtPng("User-Picture.png");var uframe=TryArtPng("User-Frame.png");if(upic!=null&&uframe!=null){var ug=new Grid{Width=54,Height=54,Margin=new Thickness(5,4,8,4)};ug.Children.Add(new Im{Source=upic,Width=48,Height=48});ug.Children.Add(new Im{Source=uframe,Width=54,Height=54});header.Children.Add(ug);}else header.Children.Add(badge);
   var user=T("nyx",17,white,true);user.Effect=Shadow(1,2,.85);user.MaxWidth=300;header.Children.Add(user);
   var hdrBox=Box(header,ArtBrush("Start-Header.png",G("1868CE:0","0E60CB:0.12","0E60CB:0.20","1164CF:0.32","1667CF:0.33","1B6CD3:0.47","1E70D9:0.54","2476DC:0.60","297AE0:0.65","3482E3:0.77","3786E5:0.79","428EE9:0.90","4791EB:1")));hdrBox.MinHeight=64;DockIt(shell,hdrBox,Dock.Top);
   var amber=Box(null,B("F49937"));amber.Height=2;amber.Background=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,0),GradientStops=new GradientStopCollection{new GradientStop(Colors.White,0),new GradientStop(Colors.DarkOrange,.45),new GradientStop(Colors.Orange,.7),new GradientStop(Colors.White,1)}};DockIt(shell,amber,Dock.Top);
@@ -1189,7 +1202,7 @@ class Ridge:Window {
  }
  void SetUpDesk(){
   try{Cursor=ArrowCursor();}catch(ArgumentException){Cursor=Cursors.Arrow;}
-  var wall=new ImageBrush(LoadPng("Bliss.png")){Stretch=Stretch.UniformToFill};wall.Freeze();
+  var wall=WallBrush(null);wall.Freeze();
   var barBg=ArtBrush("Taskbar-Background.png",taskblue);
   var layout=new DockPanel{Background=wall};AlignUI(layout);Content=layout;var bar=barPanel=new DockPanel{Height=BarH,Background=barBg};AlignUI(bar);if(testing)DockIt(layout,bar,Dock.Bottom);else CreateBand(bar);
   var sbImg=TryArtPng("Start-Button.png");
@@ -1945,7 +1958,7 @@ class Ridge:Window {
   var surface=new Canvas{Height=305,Width=1360,Background=B("EFF4FB")};
   Action<UIElement,int,int> add=(v,x,y)=>{surface.Children.Add(v);Canvas.SetLeft(v,x);Canvas.SetTop(v,y);};
   add(T("Laptop taskbar choices",21,ink,true),20,12);add(T("Illustration   •   Display 1",12,B("536B95")),1190,20);
-  var grass=new ImageBrush(LoadPng("Bliss.png")){Viewbox=new Rect(0,.69,1,.31),Stretch=Stretch.Fill};grass.Freeze();
+  var grass=WallBrush(new Rect(0,.69,1,.31));grass.Freeze();
   for(int i=0;i<2;i++){
    int x=20+670*i;var part=new Grid{Width=650,Height=191,Background=grass};
    add(T(i==0?"Before   ·   two bars":"Selected   ·   XP bar only",16,i==0?ink:B("156332"),true),x,57);add(part,x,88);
@@ -2007,7 +2020,9 @@ class Ridge:Window {
   var stripBmp=new RenderTargetBitmap(1920,60,120,120,PixelFormats.Pbgra32);stripBmp.Render(strip60);var stripEnc=new PngBitmapEncoder();stripEnc.Frames.Add(BitmapFrame.Create(stripBmp));using(var f=File.Create(Here("Band-120dpi.png")))stripEnc.Save(f);
   var flag=(Im)startButton.Child;Point origin=flag.TranslatePoint(new Point(0,0),startButton);
   var sample=String.Format(CultureInfo.InvariantCulture,"Start {0:0}x{1:0}, logo {2:0}x{3:0} at {4:0},{5:0}",startButton.ActualWidth*1.25,startButton.ActualHeight*1.25,flag.ActualWidth*1.25,flag.ActualHeight*1.25,origin.X*1.25,origin.Y*1.25);
-  if(sample!="Start 120x42, logo 28x28 at 7,7")throw new Exception(sample);
+  // The public build ships without the flag logo, so only check the logo when Start-Logo art is present.
+  bool hasLogo=File.Exists(Here(System.IO.Path.Combine("Art","Start-Logo.png")));
+  if(hasLogo?sample!="Start 120x42, logo 28x28 at 7,7":!sample.StartsWith("Start 120x42,"))throw new Exception(sample);
   foreach(string stem in new[]{"ShowDesktop","MyComputer","MyDocuments","Internet","Claude"})
    if(SizedArt("QuickLaunch-"+stem,16,false).PixelWidth!=20)throw new Exception("Quick Launch "+stem);
   foreach(string stem in new[]{"Left","Right"})if(SizedArt("Corner-Top-"+stem,8,false).PixelWidth!=10)throw new Exception("Corner "+stem);
