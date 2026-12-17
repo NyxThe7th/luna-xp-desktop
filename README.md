@@ -47,6 +47,11 @@ set WPF=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\WPF
 
 WindowsXP.exe --test
 
+```n
+Build Spades (from `Games\Spades`):
+
+```bat
+"%CSC%" /nologo /target:winexe /optimize /define:GITHUB_BUILD /out:Spades.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll Spades.cs
 ```
 
 ## Run & Toggle
